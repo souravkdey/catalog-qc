@@ -3,13 +3,13 @@ import Login from "./components/Login";
 import ProductList from "./components/ProductList";
 
 function App() {
-  const [user, setUser] = useState(null);
+  const [session, setSession] = useState(null);
 
-  console.log(user);
+  const handleLogin = (sessionInfo) => {
+    setSession(sessionInfo);
+  };
 
-  const handleLogin = (loggedInUser) => setUser(loggedInUser);
-
-  return user ? <ProductList /> : <Login onLoginSuccess={handleLogin} />;
+  return session ? <ProductList /> : <Login onLoginSuccess={handleLogin} />;
 }
 
 export default App;

@@ -3,18 +3,40 @@ import { useState } from "react";
 export default function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    // Temporary fake login.
-    // Later replaced with backend authentication request.
-    onLoginSuccess({ username: "admin", role: "admin" });
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/auth/login`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        onLoginSuccess(data);
+      } else {
+        setError(data.message);
+      }
+    } catch (error) {
+      setError("Unable to connect to server");
+    }
   };
 
   return (
     <div className="login-card">
       <h2>Login</h2>
+
+      {error && <p>{error}</p>}
 
       <form onSubmit={handleLogin} className="form">
         <input
