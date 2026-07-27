@@ -4,7 +4,7 @@ import AddProductForm from "./AddProductForm";
 import ProductCard from "./ProductCard";
 import "./ProductList.css";
 
-export default function ProductList() {
+export default function ProductList({ onLogout }) {
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -110,6 +110,8 @@ export default function ProductList() {
   return (
     <div className="product-list">
       {flash && <div className="flash-message">{flash}</div>}
+
+      <button onClick={onLogout}>Logout</button>
 
       <div className="filters">
         <input
