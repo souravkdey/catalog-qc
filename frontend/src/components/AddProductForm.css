@@ -1,13 +1,12 @@
 .form-card {
   max-width: 500px;
-  margin: 0 auto 24px; /* center + bottom spacing */
+  margin: 0 auto 24px;
   padding: 16px;
 
   background-color: #fff;
   border: 1px solid #ddd;
   border-radius: 8px;
 
-  /* same card style as product-card for visual consistency */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
@@ -17,27 +16,23 @@
   margin-bottom: 12px;
 }
 
-/* stack form fields vertically */
 .form {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-/* group label + input together */
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-/* error message styling */
 .form-error {
   font-size: 0.8rem;
   color: #dc2626;
 }
 
-/* align submit/reset buttons to the right */
 .form-actions {
   display: flex;
   justify-content: flex-end;

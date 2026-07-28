@@ -11,14 +11,18 @@ export default function ProductList({ currentUser, onLogout }) {
   const [flash, setFlash] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showAddForm, setShowAddForm] = useState(false);
 
   const token = localStorage.getItem("token");
 
-  // ✅ Safe filtering
   const filteredProducts = Array.isArray(products)
     ? products.filter((product) => {
-        const derivedStatus =
-          product.quantity > 0 ? "in-stock" : "out-of-stock";
+        const totalStock = (product.variants || []).reduce(
+          (total, variant) => total + variant.quantity,
+          0
+        );
+
+        const derivedStatus = totalStock > 0 ? "in-stock" : "out-of-stock";
 
         const normalizedSearch = searchTerm.trim().toLowerCase();
 
@@ -38,14 +42,9 @@ export default function ProductList({ currentUser, onLogout }) {
       try {
         const res = await axios.get("http://localhost:3001/products");
 
-        console.log("GET /products response:", res.data);
-
-        // ✅ Handle different API shapes safely
         const productArray = Array.isArray(res.data)
           ? res.data
           : res.data.products || res.data.data || [];
-
-        console.log("Final products array:", productArray);
 
         setProducts(productArray);
       } catch (err) {
@@ -74,7 +73,9 @@ export default function ProductList({ currentUser, onLogout }) {
           },
         }
       );
+
       setProducts((prev) => [...prev, res.data]);
+      setShowAddForm(false);
       showFlash("Product added successfully");
     } catch (err) {
       showFlash(err.response?.data?.message || "Error adding product");
@@ -92,8 +93,6 @@ export default function ProductList({ currentUser, onLogout }) {
           },
         }
       );
-
-      console.log("Updated product:", res.data);
 
       setProducts((prev) =>
         prev.map((p) => (p._id === res.data._id ? res.data : p))
@@ -128,7 +127,13 @@ export default function ProductList({ currentUser, onLogout }) {
     <div className="product-list">
       {flash && <div className="flash-message">{flash}</div>}
 
-      <button onClick={onLogout}>Logout</button>
+      <div className="top-bar">
+        <h2 className="section-title">Catalog Management</h2>
+
+        <button onClick={onLogout} className="btn btn-secondary">
+          Logout
+        </button>
+      </div>
 
       <div className="filters">
         <input
@@ -150,10 +155,17 @@ export default function ProductList({ currentUser, onLogout }) {
         </select>
       </div>
 
-      <h2 className="section-title">Product List</h2>
-
       {currentUser?.role === "admin" && (
-        <AddProductForm onAdd={handleAddProduct} />
+        <>
+          <button
+            className="btn btn-primary form-toggle"
+            onClick={() => setShowAddForm((prev) => !prev)}
+          >
+            {showAddForm ? "Hide Add Product" : "Add Product"}
+          </button>
+
+          {showAddForm && <AddProductForm onAdd={handleAddProduct} />}
+        </>
       )}
 
       {filteredProducts.length === 0 ? (

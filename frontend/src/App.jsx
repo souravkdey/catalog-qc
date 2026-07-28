@@ -5,10 +5,6 @@ import ProductList from "./components/ProductList";
 function App() {
   const [session, setSession] = useState(null);
 
-  const handleLogin = (sessionInfo) => {
-    setSession(sessionInfo);
-  };
-
   const handleLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
@@ -20,14 +16,17 @@ function App() {
     const userToken = localStorage.getItem("token");
 
     if (userInfo && userToken) {
-      setSession({ token: userToken, user: JSON.parse(userInfo) });
+      setSession({
+        token: userToken,
+        user: JSON.parse(userInfo),
+      });
     }
   }, []);
 
   return session ? (
     <ProductList currentUser={session.user} onLogout={handleLogout} />
   ) : (
-    <Login onLoginSuccess={handleLogin} />
+    <Login onLoginSuccess={setSession} />
   );
 }
 

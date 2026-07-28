@@ -4,11 +4,11 @@ import "./ProductCard.css";
 export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
   const [editMode, setEditMode] = useState(false);
   const [editTitle, setEditTitle] = useState(product.title);
-  const [editQuantity, setEditQuantity] = useState(product.quantity);
   const [editSku, setEditSku] = useState(product.sku);
 
   const variants = product.variants || [];
   const variantCount = variants.length;
+
   const totalStock = variants.reduce(
     (total, variant) => total + variant.quantity,
     0
@@ -20,26 +20,22 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
 
   const isOutOfStock = totalStock === 0;
 
-  // Sync local state if product changes externally
   useEffect(() => {
     setEditTitle(product.title);
-    setEditQuantity(product.quantity);
     setEditSku(product.sku);
   }, [product]);
 
   const handleSave = () => {
     const trimmedTitle = editTitle.trim();
     const trimmedSku = editSku.trim();
-    const numericQuantity = Number(editQuantity);
 
-    if (!trimmedTitle || !trimmedSku || numericQuantity < 0) {
+    if (!trimmedTitle || !trimmedSku) {
       return;
     }
 
     onEdit({
       _id: product._id,
       title: trimmedTitle,
-      quantity: numericQuantity,
       sku: trimmedSku,
     });
 
@@ -51,6 +47,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
       {editMode ? (
         <>
           <div className="card-content">
+            <label>SKU</label>
             <input
               type="text"
               value={editSku}
@@ -58,18 +55,11 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
               className="input"
             />
 
+            <label>Title</label>
             <input
               type="text"
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              className="input"
-            />
-
-            <input
-              type="number"
-              min={0}
-              value={editQuantity}
-              onChange={(e) => setEditQuantity(e.target.value)}
               className="input"
             />
           </div>
@@ -119,7 +109,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
                 onClick={() => setEditMode(true)}
                 className="btn btn-edit"
               >
-                Edit
+                Edit Product Info
               </button>
 
               <button

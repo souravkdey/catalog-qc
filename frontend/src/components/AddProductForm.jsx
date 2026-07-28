@@ -4,8 +4,43 @@ import "./AddProductForm.css";
 export default function AddProductForm({ onAdd }) {
   const [sku, setSku] = useState("");
   const [title, setTitle] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [variants, setVariants] = useState([]);
   const [errors, setErrors] = useState({});
+
+  const handleAddVariant = () => {
+    setVariants((prevVariants) => [
+      ...prevVariants,
+      {
+        name: "",
+        price: "",
+        quantity: "",
+      },
+    ]);
+  };
+
+  const handleRemoveVariant = (indexToRemove) => {
+    setVariants((prevVariants) =>
+      prevVariants.filter((_, index) => index !== indexToRemove)
+    );
+  };
+
+  const handleVariantChange = (index, field, value) => {
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      variants: "",
+    }));
+
+    setVariants((prevVariants) =>
+      prevVariants.map((variant, i) =>
+        i === index
+          ? {
+              ...variant,
+              [field]: value,
+            }
+          : variant
+      )
+    );
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -14,7 +49,6 @@ export default function AddProductForm({ onAdd }) {
 
     const trimmedSku = sku.trim();
     const trimmedTitle = title.trim();
-    const numericQuantity = Number(quantity);
 
     if (!trimmedSku) {
       return setErrors({ sku: "SKU is required" });
@@ -24,27 +58,44 @@ export default function AddProductForm({ onAdd }) {
       return setErrors({ title: "Title is required" });
     }
 
-    if (numericQuantity < 0 || Number.isNaN(numericQuantity)) {
+    if (variants.length === 0) {
       return setErrors({
-        quantity: "Quantity must be 0 or greater",
+        variants: "Add at least one variant",
+      });
+    }
+
+    const isValid = variants.every((variant) => {
+      const price = Number(variant.price);
+      const quantity = Number(variant.quantity);
+
+      return (
+        variant.name.trim() &&
+        !Number.isNaN(price) &&
+        price >= 0 &&
+        !Number.isNaN(quantity) &&
+        quantity >= 0
+      );
+    });
+
+    if (!isValid) {
+      return setErrors({
+        variants: "Every variant needs a valid name, price and quantity",
       });
     }
 
     onAdd({
       sku: trimmedSku,
       title: trimmedTitle,
-      variants: [
-        {
-          name: "Default",
-          price: 0,
-          quantity: numericQuantity,
-        },
-      ],
+      variants: variants.map((variant) => ({
+        name: variant.name.trim(),
+        price: Number(variant.price),
+        quantity: Number(variant.quantity),
+      })),
     });
 
     setSku("");
     setTitle("");
-    setQuantity("");
+    setVariants([]);
     setErrors({});
   };
 
@@ -56,6 +107,7 @@ export default function AddProductForm({ onAdd }) {
         {/* SKU */}
         <div className="form-group">
           {errors.sku && <p className="form-error">{errors.sku}</p>}
+
           <input
             placeholder="SKU"
             value={sku}
@@ -67,6 +119,7 @@ export default function AddProductForm({ onAdd }) {
         {/* Title */}
         <div className="form-group">
           {errors.title && <p className="form-error">{errors.title}</p>}
+
           <input
             placeholder="Title"
             value={title}
@@ -75,17 +128,63 @@ export default function AddProductForm({ onAdd }) {
           />
         </div>
 
-        {/* Quantity */}
+        {/* Variants */}
         <div className="form-group">
-          {errors.quantity && <p className="form-error">{errors.quantity}</p>}
-          <input
-            type="number"
-            min={0}
-            placeholder="Quantity"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            className="input"
-          />
+          {errors.variants && <p className="form-error">{errors.variants}</p>}
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleAddVariant}
+          >
+            + Add Variant
+          </button>
+
+          {variants.map((variant, index) => (
+            <div key={index} className="variant-card">
+              <h4>Variant {index + 1}</h4>
+
+              <input
+                type="text"
+                placeholder="Variant Name"
+                value={variant.name}
+                onChange={(e) =>
+                  handleVariantChange(index, "name", e.target.value)
+                }
+                className="input"
+              />
+
+              <input
+                type="number"
+                min={0}
+                placeholder="Price"
+                value={variant.price}
+                onChange={(e) =>
+                  handleVariantChange(index, "price", e.target.value)
+                }
+                className="input"
+              />
+
+              <input
+                type="number"
+                min={0}
+                placeholder="Quantity"
+                value={variant.quantity}
+                onChange={(e) =>
+                  handleVariantChange(index, "quantity", e.target.value)
+                }
+                className="input"
+              />
+
+              <button
+                type="button"
+                className="btn btn-delete"
+                onClick={() => handleRemoveVariant(index)}
+              >
+                Remove Variant
+              </button>
+            </div>
+          ))}
         </div>
 
         <div className="form-actions">
