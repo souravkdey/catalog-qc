@@ -25,7 +25,7 @@ function App() {
   }, []);
 
   return session ? (
-    <ProductList onLogout={handleLogout} />
+    <ProductList currentUser={session.user} onLogout={handleLogout} />
   ) : (
     <Login onLoginSuccess={handleLogin} />
   );

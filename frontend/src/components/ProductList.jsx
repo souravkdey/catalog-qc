@@ -4,14 +4,15 @@ import AddProductForm from "./AddProductForm";
 import ProductCard from "./ProductCard";
 import "./ProductList.css";
 
-export default function ProductList({ onLogout }) {
+export default function ProductList({ currentUser, onLogout }) {
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [flash, setFlash] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [user] = useState({ username: "admin", role: "admin" });
+
+  const token = localStorage.getItem("token");
 
   // ✅ Safe filtering
   const filteredProducts = Array.isArray(products)
@@ -66,7 +67,12 @@ export default function ProductList({ onLogout }) {
     try {
       const res = await axios.post(
         "http://localhost:3001/products",
-        newProduct
+        newProduct,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
       setProducts((prev) => [...prev, res.data]);
       showFlash("Product added successfully");
@@ -78,12 +84,19 @@ export default function ProductList({ onLogout }) {
   const handleEditProduct = async (updatedProduct) => {
     try {
       const res = await axios.put(
-        `http://localhost:3001/products/${updatedProduct.id}`,
-        updatedProduct
+        `http://localhost:3001/products/${updatedProduct._id}`,
+        updatedProduct,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
+      console.log("Updated product:", res.data);
+
       setProducts((prev) =>
-        prev.map((p) => (p.id === res.data.id ? res.data : p))
+        prev.map((p) => (p._id === res.data._id ? res.data : p))
       );
 
       showFlash("Product updated successfully");
@@ -94,9 +107,13 @@ export default function ProductList({ onLogout }) {
 
   const handleDeleteProduct = async (id) => {
     try {
-      await axios.delete(`http://localhost:3001/products/${id}`);
+      await axios.delete(`http://localhost:3001/products/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-      setProducts((prev) => prev.filter((p) => p.id !== id));
+      setProducts((prev) => prev.filter((p) => p._id !== id));
 
       showFlash("Product deleted successfully");
     } catch (err) {
@@ -135,7 +152,9 @@ export default function ProductList({ onLogout }) {
 
       <h2 className="section-title">Product List</h2>
 
-      {user.role === "admin" && <AddProductForm onAdd={handleAddProduct} />}
+      {currentUser?.role === "admin" && (
+        <AddProductForm onAdd={handleAddProduct} />
+      )}
 
       {filteredProducts.length === 0 ? (
         <p>No products found</p>
@@ -143,11 +162,11 @@ export default function ProductList({ onLogout }) {
         <div className="product-grid">
           {filteredProducts.map((product) => (
             <ProductCard
-              key={product.id}
+              key={product._id}
               product={product}
               onEdit={handleEditProduct}
               onDelete={handleDeleteProduct}
-              isAdmin={user.role === "admin"}
+              isAdmin={currentUser?.role === "admin"}
             />
           ))}
         </div>

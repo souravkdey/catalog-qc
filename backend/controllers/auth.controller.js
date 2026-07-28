@@ -1,25 +1,40 @@
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
+const User = require("../models/User");
 
-const validateCredentials = (username, password) => {
-  return username === "admin" && password === "1234";
-};
-
-const generateToken = () => {
+const generateToken = (user) => {
   return jwt.sign(
-    { username: "admin", role: "admin" },
+    {
+      userId: user._id,
+      role: user.role,
+    },
     process.env.JWT_SECRET,
     { expiresIn: "1h" }
   );
 };
 
-exports.login = (req, res) => {
-  const { username, password } = req.body;
+exports.login = async (req, res) => {
+  const { email, password } = req.body;
 
-  if (!validateCredentials(username, password)) {
+  const user = await User.findOne({ email });
+
+  if (!user) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
-  const token = generateToken();
+  const passwordMatch = await bcrypt.compare(password, user.password);
 
-  res.json({ token, user: { username, role: "admin" } });
+  if (!passwordMatch) {
+    return res.status(401).json({ message: "Invalid credentials" });
+  }
+
+  const token = generateToken(user);
+
+  res.json({
+    token,
+    user: {
+      email: user.email,
+      role: user.role,
+    },
+  });
 };

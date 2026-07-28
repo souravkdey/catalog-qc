@@ -1,6 +1,6 @@
 const express = require("express");
 
-const authenticate = require("../middleware/auth");
+const { authenticate, authorizeAdmin } = require("../middleware/auth");
 const upload = require("../middleware/uploadMiddleware");
 
 const {
@@ -14,18 +14,29 @@ const {
 
 const router = express.Router();
 
-// public route
+// Public route
 router.get("/", getProducts);
 
-// protected routes
-router.post("/", authenticate, createProduct);
-router.put("/:id", authenticate, updateProduct);
-router.delete("/:id", authenticate, deleteProduct);
+// Admin-only routes
+router.post("/", authenticate, authorizeAdmin, createProduct);
+router.put("/:id", authenticate, authorizeAdmin, updateProduct);
+router.delete("/:id", authenticate, authorizeAdmin, deleteProduct);
 
-// csv upload route
-router.post("/upload", authenticate, upload.single("file"), uploadCSV);
+// CSV upload (admin only)
+router.post(
+  "/upload",
+  authenticate,
+  authorizeAdmin,
+  upload.single("file"),
+  uploadCSV
+);
 
-// export last import errors
-router.get("/errors/export/json", authenticate, exportErrorsJSON);
+// Export import errors (admin only)
+router.get(
+  "/errors/export/json",
+  authenticate,
+  authorizeAdmin,
+  exportErrorsJSON
+);
 
 module.exports = router;

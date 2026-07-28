@@ -33,7 +33,13 @@ export default function AddProductForm({ onAdd }) {
     onAdd({
       sku: trimmedSku,
       title: trimmedTitle,
-      quantity: numericQuantity,
+      variants: [
+        {
+          name: "Default",
+          price: 0,
+          quantity: numericQuantity,
+        },
+      ],
     });
 
     setSku("");

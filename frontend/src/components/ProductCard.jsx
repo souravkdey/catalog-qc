@@ -26,7 +26,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
     }
 
     onEdit({
-      id: product.id,
+      _id: product._id,
       title: trimmedTitle,
       quantity: numericQuantity,
       sku: trimmedSku,
@@ -101,7 +101,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
               </button>
 
               <button
-                onClick={() => onDelete(product.id)}
+                onClick={() => onDelete(product._id)}
                 className="btn btn-delete"
               >
                 Delete
