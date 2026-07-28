@@ -7,7 +7,18 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
   const [editQuantity, setEditQuantity] = useState(product.quantity);
   const [editSku, setEditSku] = useState(product.sku);
 
-  const isOutOfStock = product.quantity === 0;
+  const variants = product.variants || [];
+  const variantCount = variants.length;
+  const totalStock = variants.reduce(
+    (total, variant) => total + variant.quantity,
+    0
+  );
+
+  const prices = variants.map((variant) => variant.price);
+  const lowestPrice = prices.length > 0 ? Math.min(...prices) : 0;
+  const highestPrice = prices.length > 0 ? Math.max(...prices) : 0;
+
+  const isOutOfStock = totalStock === 0;
 
   // Sync local state if product changes externally
   useEffect(() => {
@@ -86,8 +97,19 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
             </p>
 
             <p className="card-text">
-              <strong>Quantity:</strong>{" "}
-              {isOutOfStock ? "Out of Stock" : product.quantity}
+              <strong>Variants:</strong> {variantCount}
+            </p>
+
+            <p className="card-text">
+              <strong>Stock:</strong>{" "}
+              {isOutOfStock ? "Out of Stock" : totalStock}
+            </p>
+
+            <p className="card-text">
+              <strong>Price:</strong>{" "}
+              {lowestPrice === highestPrice
+                ? `₹${lowestPrice}`
+                : `₹${lowestPrice} - ₹${highestPrice}`}
             </p>
           </div>
 
