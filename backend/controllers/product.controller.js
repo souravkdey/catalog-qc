@@ -5,7 +5,7 @@ const createLog = require("../utils/createLog");
 const parseCSV = require("../utils/parseCSV");
 
 const MAX_LIMIT = 50;
-const ALLOWED_STATUS = ["active", "inactive", "archived"];
+const ALLOWED_STATUS = ["draft", "active", "archived"];
 
 let lastImportErrors = [];
 
@@ -176,7 +176,7 @@ exports.deleteProduct = async (req, res) => {
     });
 
     res.json({
-      message: "Product deleted",
+      message: "Product archived",
     });
   } catch (error) {
     if (error.name === "CastError") {

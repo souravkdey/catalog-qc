@@ -4,7 +4,7 @@ import AddProductForm from "./AddProductForm";
 import ProductCard from "./ProductCard";
 import "./ProductList.css";
 
-export default function ProductList({ currentUser, onLogout }) {
+export default function ProductList({ currentUser, token, onLogout }) {
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -12,8 +12,6 @@ export default function ProductList({ currentUser, onLogout }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
-
-  const token = localStorage.getItem("token");
 
   const filteredProducts = Array.isArray(products)
     ? products.filter((product) => {
@@ -40,7 +38,7 @@ export default function ProductList({ currentUser, onLogout }) {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:3001/products");
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/products`);
 
         const productArray = Array.isArray(res.data)
           ? res.data
@@ -65,7 +63,7 @@ export default function ProductList({ currentUser, onLogout }) {
   const handleAddProduct = async (newProduct) => {
     try {
       const res = await axios.post(
-        "http://localhost:3001/products",
+        `${import.meta.env.VITE_API_URL}/products`,
         newProduct,
         {
           headers: {
@@ -85,7 +83,7 @@ export default function ProductList({ currentUser, onLogout }) {
   const handleEditProduct = async (updatedProduct) => {
     try {
       const res = await axios.put(
-        `http://localhost:3001/products/${updatedProduct._id}`,
+        `${import.meta.env.VITE_API_URL}/products/${updatedProduct._id}`,
         updatedProduct,
         {
           headers: {
@@ -106,7 +104,7 @@ export default function ProductList({ currentUser, onLogout }) {
 
   const handleDeleteProduct = async (id) => {
     try {
-      await axios.delete(`http://localhost:3001/products/${id}`, {
+      await axios.delete(`${import.meta.env.VITE_API_URL}/products/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

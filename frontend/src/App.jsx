@@ -24,7 +24,11 @@ function App() {
   }, []);
 
   return session ? (
-    <ProductList currentUser={session.user} onLogout={handleLogout} />
+    <ProductList
+      currentUser={session.user}
+      token={session.token}
+      onLogout={handleLogout}
+    />
   ) : (
     <Login onLoginSuccess={setSession} />
   );

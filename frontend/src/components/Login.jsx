@@ -25,7 +25,7 @@ export default function Login({ onLoginSuccess }) {
       if (response.ok) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        onLoginSuccess(data);
+        onLoginSuccess({ token: data.token, user: data.user });
       } else {
         setError(data.message);
       }
