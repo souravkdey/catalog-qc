@@ -5,9 +5,7 @@ const parseCSV = (filePath) => {
   return new Promise((resolve, reject) => {
     const results = [];
 
-    const stream = fs.createReadStream(filePath);
-
-    stream
+    fs.createReadStream(filePath)
       .pipe(csv())
       .on("data", (row) => {
         results.push(row);
@@ -15,8 +13,8 @@ const parseCSV = (filePath) => {
       .on("end", () => {
         resolve(results);
       })
-      .on("error", (err) => {
-        reject(err);
+      .on("error", (error) => {
+        reject(error);
       });
   });
 };

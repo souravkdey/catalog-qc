@@ -2,7 +2,9 @@ const Log = require("../models/Log");
 
 async function createLog({ action, productId, before = null, after = null }) {
   try {
-    if (!action || !productId) return;
+    if (!action || !productId) {
+      return;
+    }
 
     await Log.create({
       action,
@@ -12,8 +14,8 @@ async function createLog({ action, productId, before = null, after = null }) {
         after,
       },
     });
-  } catch (err) {
-    console.error("Log error:", err.message);
+  } catch (error) {
+    console.error("Log error:", error.message);
   }
 }
 

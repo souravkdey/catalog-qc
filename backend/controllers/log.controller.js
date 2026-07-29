@@ -1,14 +1,17 @@
 const Log = require("../models/Log");
 
-const getAllLogs = async () => {
-  return await Log.find().sort({ createdAt: -1 });
-};
-
 exports.getLogs = async (req, res) => {
   try {
-    const logs = await getAllLogs();
+    const logs = await Log.find().sort({
+      createdAt: -1,
+    });
+
     res.json(logs);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
   }
 };

@@ -1,26 +1,38 @@
 const jwt = require("jsonwebtoken");
 
 const extractToken = (authHeader) => {
-  if (!authHeader) return null;
-  const parts = authHeader.split(" ");
-  return parts.length === 2 ? parts[1] : null;
+  if (!authHeader) {
+    return null;
+  }
+
+  const [scheme, token] = authHeader.split(" ");
+
+  if (scheme !== "Bearer" || !token) {
+    return null;
+  }
+
+  return token;
 };
 
 const authenticate = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  const token = extractToken(authHeader);
+  const token = extractToken(req.headers.authorization);
 
   if (!token) {
-    return res.status(401).json({ message: "No token provided" });
+    return res.status(401).json({
+      message: "No token provided",
+    });
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
     req.user = decoded;
+
     next();
   } catch (error) {
-    return res.status(403).json({ message: "Invalid or expired token" });
+    return res.status(403).json({
+      message: "Invalid or expired token",
+    });
   }
 };
 
@@ -34,4 +46,7 @@ const authorizeAdmin = (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, authorizeAdmin };
+module.exports = {
+  authenticate,
+  authorizeAdmin,
+};

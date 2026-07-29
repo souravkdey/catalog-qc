@@ -17,26 +17,16 @@ const router = express.Router();
 // Public route
 router.get("/", getProducts);
 
-// Admin-only routes
-router.post("/", authenticate, authorizeAdmin, createProduct);
-router.put("/:id", authenticate, authorizeAdmin, updateProduct);
-router.delete("/:id", authenticate, authorizeAdmin, deleteProduct);
+// Apply to all routes below
+router.use(authenticate, authorizeAdmin);
 
-// CSV upload (admin only)
-router.post(
-  "/upload",
-  authenticate,
-  authorizeAdmin,
-  upload.single("file"),
-  uploadCSV
-);
+// Admin routes
+router.post("/", createProduct);
+router.put("/:id", updateProduct);
+router.delete("/:id", deleteProduct);
 
-// Export import errors (admin only)
-router.get(
-  "/errors/export/json",
-  authenticate,
-  authorizeAdmin,
-  exportErrorsJSON
-);
+router.post("/upload", upload.single("file"), uploadCSV);
+
+router.get("/errors/export/json", exportErrorsJSON);
 
 module.exports = router;

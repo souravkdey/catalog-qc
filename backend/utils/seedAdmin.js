@@ -1,8 +1,10 @@
 require("dotenv").config();
 
-const User = require("../models/User");
-const connectDB = require("../config/db");
 const bcrypt = require("bcrypt");
+const mongoose = require("mongoose");
+
+const connectDB = require("../config/db");
+const User = require("../models/User");
 
 const seedAdmin = async () => {
   try {
@@ -26,9 +28,13 @@ const seedAdmin = async () => {
       role: "admin",
     });
 
-    console.log("Admin created:", adminUser.email);
+    console.log(`Admin created: ${adminUser.email}`);
   } catch (error) {
     console.error(error);
+  } finally {
+    await mongoose.connection.close();
+    console.log("Database connection closed");
   }
 };
+
 seedAdmin();

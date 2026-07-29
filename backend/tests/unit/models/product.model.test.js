@@ -5,7 +5,7 @@ describe("Product Model", () => {
     await Product.deleteMany({});
   });
 
-  test("creates valid product", async () => {
+  test("creates a valid product", async () => {
     const product = await Product.create({
       sku: "SKU123",
       title: "Test Product",
@@ -16,26 +16,56 @@ describe("Product Model", () => {
       status: "draft",
     });
 
-    expect(product.sku).toBe("SKU123");
+    expect(product.sku).toBe("sku123");
+    expect(product.title).toBe("Test Product");
+    expect(product.variants).toHaveLength(2);
+    expect(product.status).toBe("draft");
   });
 
-  test("rejects empty variants", async () => {
+  test("rejects product with empty variants", async () => {
     await expect(
       Product.create({
         sku: "SKU124",
         title: "No Variants",
         variants: [],
       })
-    ).rejects.toThrow();
+    ).rejects.toThrow(/variant/i);
   });
 
-  test("rejects negative price", async () => {
+  test("rejects negative variant price", async () => {
     await expect(
       Product.create({
         sku: "SKU125",
         title: "Negative Price",
-        variants: [{ name: "XL", price: -5, quantity: 1 }],
+        variants: [
+          {
+            name: "XL",
+            price: -5,
+            quantity: 1,
+          },
+        ],
       })
-    ).rejects.toThrow();
+    ).rejects.toThrow(/price/i);
+  });
+
+  test("rejects duplicate variant names", async () => {
+    await expect(
+      Product.create({
+        sku: "SKU126",
+        title: "Duplicate Variants",
+        variants: [
+          {
+            name: "Small",
+            price: 10,
+            quantity: 2,
+          },
+          {
+            name: "small",
+            price: 12,
+            quantity: 4,
+          },
+        ],
+      })
+    ).rejects.toThrow(/variant/i);
   });
 });

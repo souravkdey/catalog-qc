@@ -16,11 +16,19 @@ const logSchema = new mongoose.Schema(
 
     user: {
       type: String,
-      default: "system", // TODO: replace later with real user
+      default: "system", // TODO: replace later with authenticated user
     },
 
     changes: {
-      type: Object,
+      before: {
+        type: Object,
+        default: null,
+      },
+
+      after: {
+        type: Object,
+        default: null,
+      },
     },
   },
   {

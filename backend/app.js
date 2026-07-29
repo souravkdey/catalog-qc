@@ -10,16 +10,15 @@ const logRoutes = require("./routes/log.routes");
 
 const app = express();
 
-// middleware
+// Middleware
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
-// routes
+// Routes
 app.get("/", (req, res) => {
   res.json({
-    message: "Product API is running 🚀",
-    version: "1.0.0",
+    message: "Catalog Management API is running",
   });
 });
 
@@ -27,10 +26,12 @@ app.use("/auth", authRoutes);
 app.use("/products", productRoutes);
 app.use("/logs", logRoutes);
 
-// global error handler
+// Global error handler
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).json({ message: "Internal Server Error" });
+  res.status(500).json({
+    message: "Internal Server Error",
+  });
 });
 
 module.exports = app;
