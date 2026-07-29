@@ -48,7 +48,7 @@ describe("Product Model", () => {
     ).rejects.toThrow(/price/i);
   });
 
-  test("rejects duplicate variant names", async () => {
+  test("rejects duplicate variant names regardless of case", async () => {
     await expect(
       Product.create({
         sku: "SKU126",
