@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import AddProductForm from "./AddProductForm";
+import CSVUpload from "./CSVUpload";
 import ProductCard from "./ProductCard";
 import "./ProductList.css";
 
@@ -10,54 +11,37 @@ export default function ProductList({ currentUser, token, onLogout }) {
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [flash, setFlash] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
 
-  const filteredProducts = Array.isArray(products)
-    ? products.filter((product) => {
-        const totalStock = (product.variants || []).reduce(
-          (total, variant) => total + variant.quantity,
-          0
-        );
+  const fetchProducts = async () => {
+    try {
+      setError("");
 
-        const derivedStatus = totalStock > 0 ? "in-stock" : "out-of-stock";
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/products`);
 
-        const normalizedSearch = searchTerm.trim().toLowerCase();
+      const productArray = Array.isArray(res.data)
+        ? res.data
+        : res.data.products || res.data.data || [];
 
-        const searchMatches =
-          product.title.toLowerCase().includes(normalizedSearch) ||
-          product.sku.toLowerCase().includes(normalizedSearch);
-
-        const statusMatches =
-          selectedStatus === "all" || derivedStatus === selectedStatus;
-
-        return searchMatches && statusMatches;
-      })
-    : [];
+      setProducts(productArray);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load products");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await axios.get(`${import.meta.env.VITE_API_URL}/products`);
-
-        const productArray = Array.isArray(res.data)
-          ? res.data
-          : res.data.products || res.data.data || [];
-
-        setProducts(productArray);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     fetchProducts();
   }, []);
 
-  const showFlash = (msg) => {
-    setFlash(msg);
-    setTimeout(() => setFlash(""), 3000);
+  const showFlash = (message) => {
+    setFlash(message);
+
+    setTimeout(() => {
+      setFlash("");
+    }, 3000);
   };
 
   const handleAddProduct = async (newProduct) => {
@@ -74,6 +58,7 @@ export default function ProductList({ currentUser, token, onLogout }) {
 
       setProducts((prev) => [...prev, res.data]);
       setShowAddForm(false);
+
       showFlash("Product added successfully");
     } catch (err) {
       showFlash(err.response?.data?.message || "Error adding product");
@@ -93,7 +78,9 @@ export default function ProductList({ currentUser, token, onLogout }) {
       );
 
       setProducts((prev) =>
-        prev.map((p) => (p._id === res.data._id ? res.data : p))
+        prev.map((product) =>
+          product._id === res.data._id ? res.data : product
+        )
       );
 
       showFlash("Product updated successfully");
@@ -110,16 +97,41 @@ export default function ProductList({ currentUser, token, onLogout }) {
         },
       });
 
-      setProducts((prev) => prev.filter((p) => p._id !== id));
+      setProducts((prev) => prev.filter((product) => product._id !== id));
 
-      showFlash("Product deleted successfully");
+      showFlash("Product archived successfully");
     } catch (err) {
       showFlash(err.response?.data?.message || "Error deleting product");
     }
   };
 
-  if (isLoading) return <h2>Loading...</h2>;
-  if (error) return <h2>{error}</h2>;
+  const filteredProducts = products.filter((product) => {
+    const totalStock = (product.variants || []).reduce(
+      (total, variant) => total + variant.quantity,
+      0
+    );
+
+    const derivedStatus = totalStock > 0 ? "in-stock" : "out-of-stock";
+
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    const searchMatches =
+      product.title.toLowerCase().includes(normalizedSearch) ||
+      product.sku.toLowerCase().includes(normalizedSearch);
+
+    const statusMatches =
+      selectedStatus === "all" || derivedStatus === selectedStatus;
+
+    return searchMatches && statusMatches;
+  });
+
+  if (isLoading) {
+    return <h2>Loading...</h2>;
+  }
+
+  if (error) {
+    return <h2>{error}</h2>;
+  }
 
   return (
     <div className="product-list">
@@ -154,7 +166,9 @@ export default function ProductList({ currentUser, token, onLogout }) {
       </div>
 
       {currentUser?.role === "admin" && (
-        <>
+        <section className="admin-tools">
+          <h3>Admin Tools</h3>
+
           <button
             className="btn btn-primary form-toggle"
             onClick={() => setShowAddForm((prev) => !prev)}
@@ -163,11 +177,13 @@ export default function ProductList({ currentUser, token, onLogout }) {
           </button>
 
           {showAddForm && <AddProductForm onAdd={handleAddProduct} />}
-        </>
+
+          <CSVUpload token={token} onImportSuccess={fetchProducts} />
+        </section>
       )}
 
       {filteredProducts.length === 0 ? (
-        <p>No products found</p>
+        <p>No products found.</p>
       ) : (
         <div className="product-grid">
           {filteredProducts.map((product) => (
