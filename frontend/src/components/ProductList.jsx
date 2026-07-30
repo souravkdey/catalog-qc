@@ -5,7 +5,9 @@ import CSVUpload from "./CSVUpload";
 import ProductCard from "./ProductCard";
 import "./ProductList.css";
 
-export default function ProductList({ currentUser, token, onLogout }) {
+const API_URL = import.meta.env.VITE_API_URL;
+
+export default function ProductList({ currentUser, token }) {
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -18,7 +20,7 @@ export default function ProductList({ currentUser, token, onLogout }) {
     try {
       setError("");
 
-      const res = await axios.get(`${import.meta.env.VITE_API_URL}/products`);
+      const res = await axios.get(`${API_URL}/products`);
 
       const productArray = Array.isArray(res.data)
         ? res.data
@@ -38,23 +40,16 @@ export default function ProductList({ currentUser, token, onLogout }) {
 
   const showFlash = (message) => {
     setFlash(message);
-
-    setTimeout(() => {
-      setFlash("");
-    }, 3000);
+    setTimeout(() => setFlash(""), 3000);
   };
 
   const handleAddProduct = async (newProduct) => {
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/products`,
-        newProduct,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await axios.post(`${API_URL}/products`, newProduct, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       setProducts((prev) => [...prev, res.data]);
       setShowAddForm(false);
@@ -68,7 +63,7 @@ export default function ProductList({ currentUser, token, onLogout }) {
   const handleEditProduct = async (updatedProduct) => {
     try {
       const res = await axios.put(
-        `${import.meta.env.VITE_API_URL}/products/${updatedProduct._id}`,
+        `${API_URL}/products/${updatedProduct._id}`,
         updatedProduct,
         {
           headers: {
@@ -91,7 +86,7 @@ export default function ProductList({ currentUser, token, onLogout }) {
 
   const handleDeleteProduct = async (id) => {
     try {
-      await axios.delete(`${import.meta.env.VITE_API_URL}/products/${id}`, {
+      await axios.delete(`${API_URL}/products/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -101,9 +96,11 @@ export default function ProductList({ currentUser, token, onLogout }) {
 
       showFlash("Product archived successfully");
     } catch (err) {
-      showFlash(err.response?.data?.message || "Error deleting product");
+      showFlash(err.response?.data?.message || "Error archiving product");
     }
   };
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
     const totalStock = (product.variants || []).reduce(
@@ -112,8 +109,6 @@ export default function ProductList({ currentUser, token, onLogout }) {
     );
 
     const derivedStatus = totalStock > 0 ? "in-stock" : "out-of-stock";
-
-    const normalizedSearch = searchTerm.trim().toLowerCase();
 
     const searchMatches =
       product.title.toLowerCase().includes(normalizedSearch) ||
@@ -126,24 +121,16 @@ export default function ProductList({ currentUser, token, onLogout }) {
   });
 
   if (isLoading) {
-    return <h2>Loading...</h2>;
+    return <p>Loading products...</p>;
   }
 
   if (error) {
-    return <h2>{error}</h2>;
+    return <p className="error-message">{error}</p>;
   }
 
   return (
     <div className="product-list">
       {flash && <div className="flash-message">{flash}</div>}
-
-      <div className="top-bar">
-        <h2 className="section-title">Catalog Management</h2>
-
-        <button onClick={onLogout} className="btn btn-secondary">
-          Logout
-        </button>
-      </div>
 
       <div className="filters">
         <input

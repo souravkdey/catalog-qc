@@ -1,14 +1,21 @@
 const Log = require("../models/Log");
 
-async function createLog({ action, productId, before = null, after = null }) {
+async function createLog({
+  action,
+  productId,
+  before = null,
+  after = null,
+  user,
+}) {
   try {
-    if (!action || !productId) {
+    if (!action || !productId || !user) {
       return;
     }
 
     await Log.create({
       action,
       productId,
+      user,
       changes: {
         before,
         after,

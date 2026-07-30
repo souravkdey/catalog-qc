@@ -15,8 +15,9 @@ const logSchema = new mongoose.Schema(
     },
 
     user: {
-      type: String,
-      default: "system", // TODO: replace later with authenticated user
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
 
     changes: {

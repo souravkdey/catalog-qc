@@ -1,6 +1,8 @@
 import axios from "axios";
 import { useRef, useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export default function CSVUpload({ token, onImportSuccess }) {
   const [file, setFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -9,16 +11,21 @@ export default function CSVUpload({ token, onImportSuccess }) {
 
   const fileInputRef = useRef(null);
 
+  const resetFile = () => {
+    setFile(null);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   const handleDownloadErrors = async () => {
     try {
-      const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}/products/errors/export/json`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await axios.get(`${API_URL}/products/errors/export/json`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const blob = new Blob([JSON.stringify(res.data, null, 2)], {
         type: "application/json",
@@ -48,26 +55,17 @@ export default function CSVUpload({ token, onImportSuccess }) {
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/products/upload`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await axios.post(`${API_URL}/products/upload`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       setResult(res.data);
 
-      await onImportSuccess();
+      onImportSuccess();
 
-      // Reset the form for the next import
-      setFile(null);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      resetFile();
     } catch (err) {
       setError(err.response?.data?.message || "CSV import failed");
     } finally {
@@ -85,6 +83,7 @@ export default function CSVUpload({ token, onImportSuccess }) {
         ref={fileInputRef}
         type="file"
         accept=".csv"
+        disabled={isUploading}
         onChange={(e) => {
           setFile(e.target.files[0] || null);
           setResult(null);

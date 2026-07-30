@@ -1,30 +1,33 @@
 import { useEffect, useState } from "react";
+import Dashboard from "./components/Dashboard";
 import Login from "./components/Login";
-import ProductList from "./components/ProductList";
+
+const USER_KEY = "user";
+const TOKEN_KEY = "token";
 
 function App() {
   const [session, setSession] = useState(null);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    setSession(null);
-  };
-
   useEffect(() => {
-    const userInfo = localStorage.getItem("user");
-    const userToken = localStorage.getItem("token");
+    const userInfo = localStorage.getItem(USER_KEY);
+    const userToken = localStorage.getItem(TOKEN_KEY);
 
     if (userInfo && userToken) {
       setSession({
-        token: userToken,
         user: JSON.parse(userInfo),
+        token: userToken,
       });
     }
   }, []);
 
+  const handleLogout = () => {
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    setSession(null);
+  };
+
   return session ? (
-    <ProductList
+    <Dashboard
       currentUser={session.user}
       token={session.token}
       onLogout={handleLogout}

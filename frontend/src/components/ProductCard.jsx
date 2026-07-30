@@ -7,6 +7,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
   const [editSku, setEditSku] = useState(product.sku);
 
   const variants = product.variants || [];
+
   const variantCount = variants.length;
 
   const totalStock = variants.reduce(
@@ -14,9 +15,13 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
     0
   );
 
-  const prices = variants.map((variant) => variant.price);
-  const lowestPrice = prices.length > 0 ? Math.min(...prices) : 0;
-  const highestPrice = prices.length > 0 ? Math.max(...prices) : 0;
+  const lowestPrice = variants.length
+    ? Math.min(...variants.map((variant) => variant.price))
+    : 0;
+
+  const highestPrice = variants.length
+    ? Math.max(...variants.map((variant) => variant.price))
+    : 0;
 
   const isOutOfStock = totalStock === 0;
 
@@ -25,7 +30,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
     setEditSku(product.sku);
   }, [product]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const trimmedTitle = editTitle.trim();
     const trimmedSku = editSku.trim();
 
@@ -33,7 +38,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
       return;
     }
 
-    onEdit({
+    await onEdit({
       _id: product._id,
       title: trimmedTitle,
       sku: trimmedSku,
@@ -48,6 +53,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
         <>
           <div className="card-content">
             <label>SKU</label>
+
             <input
               type="text"
               value={editSku}
@@ -56,6 +62,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
             />
 
             <label>Title</label>
+
             <input
               type="text"
               value={editTitle}
@@ -116,7 +123,7 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
                 onClick={() => onDelete(product._id)}
                 className="btn btn-delete"
               >
-                Delete
+                Archive
               </button>
             </div>
           )}

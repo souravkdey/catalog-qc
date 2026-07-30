@@ -1,25 +1,28 @@
 .form-card {
   max-width: 500px;
+  box-sizing: border-box;
+
   margin: 0 auto 24px;
   padding: 16px;
 
   background-color: #fff;
-  border: 1px solid #ddd;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
 
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .form-title {
+  margin-bottom: 12px;
+
   font-size: 1.1rem;
   font-weight: 600;
-  margin-bottom: 12px;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .form-group {
@@ -29,8 +32,8 @@
 }
 
 .form-error {
-  font-size: 0.8rem;
   color: #dc2626;
+  font-size: 0.8rem;
 }
 
 .form-actions {

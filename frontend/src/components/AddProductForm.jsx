@@ -1,37 +1,41 @@
 import { useState } from "react";
 import "./AddProductForm.css";
 
+const EMPTY_VARIANT = {
+  name: "",
+  price: "",
+  quantity: "",
+};
+
 export default function AddProductForm({ onAdd }) {
   const [sku, setSku] = useState("");
   const [title, setTitle] = useState("");
   const [variants, setVariants] = useState([]);
   const [errors, setErrors] = useState({});
 
-  const handleAddVariant = () => {
-    setVariants((prevVariants) => [
-      ...prevVariants,
-      {
-        name: "",
-        price: "",
-        quantity: "",
-      },
-    ]);
+  const resetForm = () => {
+    setSku("");
+    setTitle("");
+    setVariants([]);
+    setErrors({});
   };
 
-  const handleRemoveVariant = (indexToRemove) => {
-    setVariants((prevVariants) =>
-      prevVariants.filter((_, index) => index !== indexToRemove)
-    );
+  const handleAddVariant = () => {
+    setVariants((prev) => [...prev, { ...EMPTY_VARIANT }]);
+  };
+
+  const handleRemoveVariant = (index) => {
+    setVariants((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleVariantChange = (index, field, value) => {
-    setErrors((prevErrors) => ({
-      ...prevErrors,
+    setErrors((prev) => ({
+      ...prev,
       variants: "",
     }));
 
-    setVariants((prevVariants) =>
-      prevVariants.map((variant, i) =>
+    setVariants((prev) =>
+      prev.map((variant, i) =>
         i === index
           ? {
               ...variant,
@@ -93,10 +97,7 @@ export default function AddProductForm({ onAdd }) {
       })),
     });
 
-    setSku("");
-    setTitle("");
-    setVariants([]);
-    setErrors({});
+    resetForm();
   };
 
   return (
@@ -104,31 +105,32 @@ export default function AddProductForm({ onAdd }) {
       <h3 className="form-title">Add Product</h3>
 
       <form onSubmit={handleSubmit} className="form">
-        {/* SKU */}
         <div className="form-group">
           {errors.sku && <p className="form-error">{errors.sku}</p>}
 
           <input
+            type="text"
             placeholder="SKU"
             value={sku}
             onChange={(e) => setSku(e.target.value)}
             className="input"
+            required
           />
         </div>
 
-        {/* Title */}
         <div className="form-group">
           {errors.title && <p className="form-error">{errors.title}</p>}
 
           <input
+            type="text"
             placeholder="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="input"
+            required
           />
         </div>
 
-        {/* Variants */}
         <div className="form-group">
           {errors.variants && <p className="form-error">{errors.variants}</p>}
 

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import "./Login.css";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState("");
@@ -11,25 +14,32 @@ export default function Login({ onLoginSuccess }) {
     setError("");
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
+      });
 
       const data = await response.json();
 
-      if (response.ok) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        onLoginSuccess({ token: data.token, user: data.user });
-      } else {
-        setError(data.message);
+      if (!response.ok) {
+        setError(data.message || "Login failed");
+        return;
       }
-    } catch (error) {
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      onLoginSuccess({
+        token: data.token,
+        user: data.user,
+      });
+    } catch {
       setError("Unable to connect to server");
     }
   };
@@ -38,15 +48,16 @@ export default function Login({ onLoginSuccess }) {
     <div className="login-card">
       <h2>Login</h2>
 
-      {error && <p>{error}</p>}
+      {error && <p className="error-message">{error}</p>}
 
       <form onSubmit={handleLogin} className="form">
         <input
           type="email"
-          placeholder="e-mail"
+          placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="input"
+          required
         />
 
         <input
@@ -55,6 +66,7 @@ export default function Login({ onLoginSuccess }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="input"
+          required
         />
 
         <button type="submit" className="btn btn-primary">

@@ -1,0 +1,86 @@
+.activity-log {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.log-card {
+  box-sizing: border-box;
+
+  padding: 16px;
+
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.log-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.log-action {
+  display: inline-block;
+  padding: 4px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.log-action.create {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.log-action.update {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.log-action.delete {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.log-time {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.log-product {
+  margin: 8px 0;
+}
+
+.log-description {
+  color: #374151;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .log-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

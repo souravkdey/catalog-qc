@@ -75,6 +75,7 @@ exports.createProduct = async (req, res) => {
     await createLog({
       action: "CREATE",
       productId: product._id,
+      user: req.user.userId,
       before: null,
       after: product.toObject(),
     });
@@ -125,6 +126,7 @@ exports.updateProduct = async (req, res) => {
     await createLog({
       action: "UPDATE",
       productId: updatedProduct._id,
+      user: req.user.userId,
       before: changes.before,
       after: changes.after,
     });
@@ -171,6 +173,7 @@ exports.deleteProduct = async (req, res) => {
     await createLog({
       action: "DELETE",
       productId: product._id,
+      user: req.user.userId,
       before: product.toObject(),
       after: null,
     });
