@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import AddProductForm from "./AddProductForm";
 import CSVUpload from "./CSVUpload";
 import ProductCard from "./ProductCard";
+import ProductDetails from "./ProductDetails";
 import "./ProductList.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -15,6 +16,7 @@ export default function ProductList({ currentUser, token }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState(null);
 
   const fetchProducts = async () => {
     try {
@@ -128,6 +130,15 @@ export default function ProductList({ currentUser, token }) {
     return <p className="error-message">{error}</p>;
   }
 
+  if (selectedProductId) {
+    return (
+      <ProductDetails
+        productId={selectedProductId}
+        onBack={() => setSelectedProductId(null)}
+      />
+    );
+  }
+
   return (
     <div className="product-list">
       {flash && <div className="flash-message">{flash}</div>}
@@ -179,6 +190,7 @@ export default function ProductList({ currentUser, token }) {
               product={product}
               onEdit={handleEditProduct}
               onDelete={handleDeleteProduct}
+              onViewDetails={setSelectedProductId}
               isAdmin={currentUser?.role === "admin"}
             />
           ))}

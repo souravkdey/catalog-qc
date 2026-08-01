@@ -3,6 +3,7 @@ const validateProduct = require("../utils/validateProduct");
 const getChanges = require("../utils/getChanges");
 const createLog = require("../utils/createLog");
 const parseCSV = require("../utils/parseCSV");
+const productService = require("../services/product.service");
 
 const MAX_LIMIT = 50;
 const ALLOWED_STATUS = ["draft", "active", "archived"];
@@ -51,10 +52,11 @@ exports.getProducts = async (req, res) => {
       filter.status = "active";
     }
 
-    const [data, total] = await Promise.all([
-      Product.find(filter).skip(skip).limit(limit),
-      Product.countDocuments(filter),
-    ]);
+    const { data, total } = await productService.getProducts({
+      filter,
+      skip,
+      limit,
+    });
 
     res.json({
       total,
@@ -63,6 +65,28 @@ exports.getProducts = async (req, res) => {
       data,
     });
   } catch (error) {
+    handleServerError(res, error);
+  }
+};
+
+exports.getProductById = async (req, res) => {
+  try {
+    const product = await productService.getProductById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json(product);
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid product ID",
+      });
+    }
+
     handleServerError(res, error);
   }
 };

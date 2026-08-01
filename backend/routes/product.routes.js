@@ -5,6 +5,7 @@ const upload = require("../middleware/uploadMiddleware");
 
 const {
   getProducts,
+  getProductById,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -16,6 +17,9 @@ const router = express.Router();
 
 // Public route
 router.get("/", getProducts);
+
+router.get("/", getProducts);
+router.get("/:id", getProductById);
 
 // Apply to all routes below
 router.use(authenticate, authorizeAdmin);

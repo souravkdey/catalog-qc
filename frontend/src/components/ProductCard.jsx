@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import "./ProductCard.css";
 
-export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
+export default function ProductCard({
+  product,
+  onEdit,
+  onDelete,
+  onViewDetails,
+  isAdmin,
+}) {
   const [editMode, setEditMode] = useState(false);
   const [editTitle, setEditTitle] = useState(product.title);
   const [editSku, setEditSku] = useState(product.sku);
@@ -108,6 +114,15 @@ export default function ProductCard({ product, onEdit, onDelete, isAdmin }) {
                 ? `₹${lowestPrice}`
                 : `₹${lowestPrice} - ₹${highestPrice}`}
             </p>
+          </div>
+
+          <div className="card-actions">
+            <button
+              onClick={() => onViewDetails(product._id)}
+              className="btn btn-primary"
+            >
+              Details
+            </button>
           </div>
 
           {isAdmin && (
