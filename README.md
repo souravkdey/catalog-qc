@@ -48,9 +48,10 @@ The application allows administrators to manage products and variants, import pr
 
 ## Project Structure
 
-```
-backend/
-frontend/
+```text
+catalog-qc/
+├── backend/
+└── frontend/
 ```
 
 ---
@@ -60,7 +61,8 @@ frontend/
 Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/souravkdey/catalog-qc.git
+cd catalog-qc
 ```
 
 ### Backend
@@ -72,10 +74,14 @@ npm run seed
 npm run dev
 ```
 
+The seed script creates the default administrator account used for the demo.
+
 ### Frontend
 
+Open a new terminal:
+
 ```bash
-cd frontend
+cd catalog-qc/frontend
 npm install
 npm run dev
 ```
@@ -102,21 +108,17 @@ VITE_API_URL=http://localhost:3001
 
 ## Live Demo
 
-Frontend:
-https://catalog-qc-eight.vercel.app
+**Frontend:** https://catalog-qc-eight.vercel.app
 
-Backend API:
-https://catalog-qc-backend.onrender.com
+**Backend API:** https://catalog-qc-backend.onrender.com
 
 ---
 
 ## Demo Login
 
-Email:
-admin@catalogqc.local
+**Email:** `admin@catalogqc.local`
 
-Password:
-CatalogAdmin@123
+**Password:** `CatalogAdmin@123`
 
 ---
 
