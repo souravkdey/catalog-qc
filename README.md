@@ -100,21 +100,23 @@ VITE_API_URL=http://localhost:3001
 
 ---
 
-## Default Admin Account
+## Live Demo
 
-```
+Frontend:
+https://catalog-qc-eight.vercel.app
+
+Backend API:
+https://catalog-qc-backend.onrender.com
+
+---
+
+## Demo Login
+
 Email:
 admin@catalogqc.local
 
 Password:
 CatalogAdmin@123
-```
-
----
-
-## Demo
-
-Live demo will be added after deployment.
 
 ---
 
