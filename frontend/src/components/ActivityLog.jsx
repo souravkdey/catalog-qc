@@ -35,7 +35,7 @@ export default function ActivityLog({ token }) {
     );
   };
 
-  const getUserName = (log) => {
+  const getUserEmail = (log) => {
     return log.user?.email || "Unknown User";
   };
 
@@ -93,7 +93,7 @@ export default function ActivityLog({ token }) {
               </div>
 
               <p className="log-user">
-                <strong>User:</strong> {getUserName(log)}
+                <strong>By:</strong> {getUserEmail(log)}
               </p>
 
               <p className="log-product">

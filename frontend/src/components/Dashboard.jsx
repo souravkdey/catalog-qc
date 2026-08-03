@@ -9,7 +9,13 @@ export default function Dashboard({ currentUser, token, onLogout }) {
   return (
     <div className="dashboard">
       <div className="top-bar">
-        <h2 className="section-title">Catalog Management</h2>
+        <div className="dashboard-title">
+          <h2 className="section-title">Catalog Management</h2>
+
+          <div className="user-info">
+            <span>Role: {currentUser?.role}</span>
+          </div>
+        </div>
 
         <div className="dashboard-actions">
           <button

@@ -67,10 +67,13 @@ export default function ProductDetails({ productId, onBack }) {
     0
   );
 
-  const prices = variants.map((variant) => variant.price);
+  const lowestPrice = variants.length
+    ? Math.min(...variants.map((variant) => variant.price))
+    : 0;
 
-  const lowestPrice = prices.length ? Math.min(...prices) : 0;
-  const highestPrice = prices.length ? Math.max(...prices) : 0;
+  const highestPrice = variants.length
+    ? Math.max(...variants.map((variant) => variant.price))
+    : 0;
 
   return (
     <div className="product-details">

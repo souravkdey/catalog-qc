@@ -1,0 +1,126 @@
+# Catalog Management & Quality Control System
+
+A full-stack MERN application for managing product catalogs with quality control features.
+
+The application allows administrators to manage products and variants, import products through CSV files, validate catalog data, and track product changes through an activity log.
+
+---
+
+## Features
+
+- JWT authentication
+- Role-based authorization
+- Product management
+- Product variants with price and stock
+- Product search and stock filtering
+- Bulk CSV import
+- CSV validation and error reporting
+- Product activity log
+- Responsive UI
+
+---
+
+## Tech Stack
+
+### Frontend
+
+- React
+- Vite
+- Axios
+- CSS
+
+### Backend
+
+- Node.js
+- Express
+- MongoDB
+- Mongoose
+- JWT Authentication
+- Multer
+- csv-parser
+
+### Testing
+
+- Jest
+- MongoDB Memory Server
+
+---
+
+## Project Structure
+
+```
+backend/
+frontend/
+```
+
+---
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+```
+
+### Backend
+
+```bash
+cd backend
+npm install
+npm run seed
+npm run dev
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## Environment Variables
+
+### Backend
+
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+PORT=3001
+```
+
+### Frontend
+
+```env
+VITE_API_URL=http://localhost:3001
+```
+
+---
+
+## Default Admin Account
+
+```
+Email:
+admin@catalogqc.local
+
+Password:
+CatalogAdmin@123
+```
+
+---
+
+## Demo
+
+Live demo will be added after deployment.
+
+---
+
+## Future Improvements
+
+- Product images
+- Pagination
+- Advanced filtering
+- Dashboard analytics

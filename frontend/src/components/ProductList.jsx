@@ -18,6 +18,27 @@ export default function ProductList({ currentUser, token }) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState(null);
 
+  const isAdmin = currentUser?.role === "admin";
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const filteredProducts = products.filter((product) => {
+    const totalStock = (product.variants || []).reduce(
+      (total, variant) => total + variant.quantity,
+      0
+    );
+
+    const derivedStatus = totalStock > 0 ? "in-stock" : "out-of-stock";
+
+    const searchMatches =
+      product.title.toLowerCase().includes(normalizedSearch) ||
+      product.sku.toLowerCase().includes(normalizedSearch);
+
+    const statusMatches =
+      selectedStatus === "all" || derivedStatus === selectedStatus;
+
+    return searchMatches && statusMatches;
+  });
+
   const fetchProducts = async () => {
     try {
       setError("");
@@ -87,6 +108,14 @@ export default function ProductList({ currentUser, token }) {
   };
 
   const handleDeleteProduct = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to archive this product?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
     try {
       await axios.delete(`${API_URL}/products/${id}`, {
         headers: {
@@ -101,26 +130,6 @@ export default function ProductList({ currentUser, token }) {
       showFlash(err.response?.data?.message || "Error archiving product");
     }
   };
-
-  const normalizedSearch = searchTerm.trim().toLowerCase();
-
-  const filteredProducts = products.filter((product) => {
-    const totalStock = (product.variants || []).reduce(
-      (total, variant) => total + variant.quantity,
-      0
-    );
-
-    const derivedStatus = totalStock > 0 ? "in-stock" : "out-of-stock";
-
-    const searchMatches =
-      product.title.toLowerCase().includes(normalizedSearch) ||
-      product.sku.toLowerCase().includes(normalizedSearch);
-
-    const statusMatches =
-      selectedStatus === "all" || derivedStatus === selectedStatus;
-
-    return searchMatches && statusMatches;
-  });
 
   if (isLoading) {
     return <p>Loading products...</p>;
@@ -163,7 +172,7 @@ export default function ProductList({ currentUser, token }) {
         </select>
       </div>
 
-      {currentUser?.role === "admin" && (
+      {isAdmin && (
         <section className="admin-tools">
           <h3>Admin Tools</h3>
 
@@ -191,7 +200,7 @@ export default function ProductList({ currentUser, token }) {
               onEdit={handleEditProduct}
               onDelete={handleDeleteProduct}
               onViewDetails={setSelectedProductId}
-              isAdmin={currentUser?.role === "admin"}
+              isAdmin={isAdmin}
             />
           ))}
         </div>

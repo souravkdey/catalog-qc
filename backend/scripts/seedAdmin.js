@@ -22,8 +22,8 @@ const seedAdmin = async () => {
     const hashedPassword = await bcrypt.hash("CatalogAdmin@123", 10);
 
     const adminUser = await User.create({
-      name: "System Administrator",
-      email: "admin@example.com",
+      name: "Admin",
+      email: "admin@catalogqc.local",
       password: hashedPassword,
       role: "admin",
     });

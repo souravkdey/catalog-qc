@@ -2,9 +2,9 @@ const Log = require("../models/Log");
 
 exports.getLogs = async (req, res) => {
   try {
-    const logs = await Log.find().populate("user", "email role").sort({
-      createdAt: -1,
-    });
+    const logs = await Log.find()
+      .populate("user", "email")
+      .sort({ createdAt: -1 });
 
     res.json(logs);
   } catch (error) {
