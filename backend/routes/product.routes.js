@@ -15,22 +15,27 @@ const {
 
 const router = express.Router();
 
-// Public route
+// Public routes
 router.get("/", getProducts);
 
-router.get("/", getProducts);
-router.get("/:id", getProductById);
-
-// Apply to all routes below
-router.use(authenticate, authorizeAdmin);
+// Specific routes first
+router.get(
+  "/errors/export/json",
+  authenticate,
+  authorizeAdmin,
+  exportErrorsJSON
+);
 
 // Admin routes
+router.use(authenticate, authorizeAdmin);
+
 router.post("/", createProduct);
 router.put("/:id", updateProduct);
 router.delete("/:id", deleteProduct);
 
 router.post("/upload", upload.single("file"), uploadCSV);
 
-router.get("/errors/export/json", exportErrorsJSON);
+// Dynamic route last
+router.get("/:id", getProductById);
 
 module.exports = router;
